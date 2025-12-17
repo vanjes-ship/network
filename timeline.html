@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alberta-Israel Timeline | Edmonton Complicity Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/scrollama"></script>
+    <style>
+        :root {
+            --header-height: 64px;
+            --bg-primary: #fff4e8;
+            --bg-secondary: #fffaf6;
+            --bg-card: #ffffff;
+            --bg-hover: rgba(51, 51, 51, 0.04);
+            --bg-active: rgba(12, 102, 112, 0.06);
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #757575;
+            --text-inverse: #ffffff;
+            --text-headline: #0f0f0f;
+            --accent-primary: #0c6670;
+            --accent-secondary: #0a5159;
+            --accent-hover: #084a52;
+            --accent-light: rgba(12, 102, 112, 0.08);
+            --border-color: #d9cfc3;
+            --border-light: #e8dfd4;
+            --bg-warm-tint: #fef9f3;
+            --category-political: #8C4A4A;
+            --category-military: #5A6670;
+            --category-financial: #0A6B72;
+            --category-trade: #7A6B52;
+            --category-tech: #4A6B8C;
+            --category-energy: #A68B3D;
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 20px;
+            --space-xl: 28px;
+            --space-2xl: 36px;
+            --space-3xl: 48px;
+            --text-xs: 0.6875rem;
+            --text-sm: 0.8125rem;
+            --text-base: 0.9375rem;
+            --text-lg: 1.0625rem;
+            --text-xl: 1.1875rem;
+            --text-2xl: 1.375rem;
+            --text-3xl: 1.75rem;
+            --text-4xl: 2.25rem;
+            --font-normal: 400;
+            --font-medium: 500;
+            --font-semibold: 600;
+            --font-bold: 700;
+            --line-height-tight: 1.2;
+            --line-height-normal: 1.5;
+            --line-height-relaxed: 1.65;
+            --font-headline: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --radius-sm: 3px;
+            --radius-md: 5px;
+            --radius-lg: 8px;
+            --radius-xl: 12px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
+            --transition-fast: 120ms ease-out;
+            --transition-base: 200ms ease-out;
+            --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: var(--text-base);
+            line-height: var(--line-height-normal);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-headline);
+            font-weight: var(--font-bold);
+            color: var(--text-headline);
+            line-height: var(--line-height-tight);
+            letter-spacing: -0.02em;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--space-xl);
+            z-index: 100;
+            gap: var(--space-lg);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+        }
+
+        .header-title {
+            font-family: var(--font-headline);
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            white-space: nowrap;
+            color: var(--text-headline);
+            letter-spacing: -0.02em;
+            text-decoration: none;
+        }
+
+        .header-title span { color: var(--accent-primary); }
+
+        .view-tabs {
+            display: flex;
+            gap: var(--space-xs);
+            margin-left: auto;
+        }
+
+        .view-tab {
+            padding: var(--space-sm) var(--space-md);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            transition: all var(--transition-base);
+            text-decoration: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+        }
+
+        .view-tab i { font-size: 0.85em; opacity: 0.7; }
+        .view-tab:hover { color: var(--text-primary); }
+        .view-tab.active {
+            color: var(--accent-primary);
+            font-weight: var(--font-semibold);
+            border-bottom-color: var(--accent-primary);
+        }
+        .view-tab.active i { opacity: 1; }
+
+        .scrollama-container { margin-top: var(--header-height); }
+
+        .intro {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--space-3xl) var(--space-xl);
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        }
+
+        .intro h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: var(--space-lg);
+            max-width: 800px;
+        }
+
+        .intro-subtitle {
+            font-size: var(--text-xl);
+            color: var(--text-muted);
+            max-width: 600px;
+            line-height: var(--line-height-relaxed);
+        }
+
+        .scroll-hint {
+            margin-top: var(--space-3xl);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--text-muted);
+            font-size: var(--text-sm);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+
+        .scroll { position: relative; display: flex; }
+
+        .scroll__graphic {
+            position: sticky;
+            top: var(--header-height);
+            width: 50%;
+            height: calc(100vh - var(--header-height));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-warm-tint) 100%);
+            border-right: 1px solid var(--border-light);
+        }
+
+        .graphic-container {
+            width: 100%;
+            max-width: 560px;
+            padding: var(--space-xl);
+        }
+
+        .timeline-visual {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/10;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-warm-tint) 100%);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .timeline-visual svg { width: 100%; height: 100%; }
+
+        .timeline-indicator {
+            margin-top: var(--space-xl);
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+
+        .year-badge {
+            font-family: var(--font-headline);
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+            color: var(--accent-primary);
+            min-width: 100px;
+        }
+
+        .progress-container { flex: 1; }
+
+        .progress-label {
+            font-size: var(--text-xs);
+            color: var(--text-muted);
+            margin-bottom: var(--space-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--border-light);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-primary);
+            width: 0%;
+            transition: width var(--transition-slow);
+        }
+
+        .category-badge {
+            display: inline-block;
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            margin-top: var(--space-md);
+        }
+
+        .category-badge.political { background: rgba(140, 74, 74, 0.15); color: var(--category-political); }
+        .category-badge.military { background: rgba(90, 102, 112, 0.15); color: var(--category-military); }
+        .category-badge.financial { background: rgba(10, 107, 114, 0.15); color: var(--category-financial); }
+        .category-badge.trade { background: rgba(122, 107, 82, 0.15); color: var(--category-trade); }
+        .category-badge.tech { background: rgba(74, 107, 140, 0.15); color: var(--category-tech); }
+        .category-badge.energy { background: rgba(166, 139, 61, 0.15); color: var(--category-energy); }
+
+        .scroll__text { width: 50%; padding: 0; }
+
+        .step {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: var(--space-3xl) var(--space-2xl);
+            opacity: 0.2;
+            transition: opacity var(--transition-base);
+        }
+
+        .step.is-active { opacity: 1; }
+
+        .step-content { max-width: 480px; margin: 0 auto; }
+
+        .step-year {
+            display: inline-block;
+            font-family: var(--font-headline);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-primary);
+            background: var(--accent-light);
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            margin-bottom: var(--space-md);
+        }
+
+        .step-content h2 { font-size: var(--text-3xl); margin-bottom: var(--space-lg); }
+
+        .step-content p {
+            font-size: var(--text-lg);
+            line-height: var(--line-height-relaxed);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-md);
+        }
+
+        .step-detail {
+            font-size: var(--text-base);
+            color: var(--text-muted);
+            padding-left: var(--space-lg);
+            border-left: 3px solid var(--border-color);
+            margin-top: var(--space-lg);
+        }
+
+        .step-source {
+            font-size: var(--text-xs);
+            color: var(--text-muted);
+            margin-top: var(--space-lg);
+            padding-top: var(--space-md);
+            border-top: 1px solid var(--border-light);
+        }
+
+        .step-source a { color: var(--accent-primary); text-decoration: none; }
+        .step-source a:hover { text-decoration: underline; }
+
+        .conclusion {
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--space-3xl) var(--space-xl);
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .conclusion h2 { font-size: var(--text-3xl); margin-bottom: var(--space-md); }
+
+        .conclusion p {
+            font-size: var(--text-lg);
+            color: var(--text-muted);
+            max-width: 500px;
+            margin-bottom: var(--space-xl);
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: 14px 28px;
+            background: var(--accent-primary);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            font-weight: var(--font-semibold);
+            font-size: var(--text-base);
+            transition: background var(--transition-base), transform var(--transition-fast);
+        }
+
+        .cta-button:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+        @media (max-width: 768px) {
+            .header { padding: 0 var(--space-md); }
+            .header-title { font-size: var(--text-lg); }
+            .view-tab span { display: none; }
+            .view-tab { padding: var(--space-sm); }
+            .scroll { flex-direction: column; }
+            .scroll__graphic {
+                position: sticky;
+                top: var(--header-height);
+                width: 100%;
+                height: 45vh;
+                min-height: 280px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-light);
+            }
+            .graphic-container { padding: var(--space-md); }
+            .timeline-indicator {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-sm);
+                margin-top: var(--space-md);
+            }
+            .year-badge { font-size: var(--text-2xl); }
+            .progress-container { width: 100%; }
+            .scroll__text { width: 100%; }
+            .step { min-height: 70vh; padding: var(--space-xl) var(--space-md); }
+            .step-content h2 { font-size: var(--text-2xl); }
+            .intro { min-height: 50vh; padding: var(--space-2xl) var(--space-md); }
+            .intro h1 { font-size: var(--text-3xl); }
+            .intro-subtitle { font-size: var(--text-base); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .scroll-hint { animation: none; }
+            .step, .progress-fill { transition: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="index.html?stay=1" class="header-title"><span>Edmonton</span> Complicity Map</a>
+        <nav class="view-tabs">
+            <a href="focused.html" class="view-tab">
+                <i class="fas fa-crosshairs"></i>
+                <span>Key Players</span>
+            </a>
+            <a href="index.html?stay=1" class="view-tab">
+                <i class="fas fa-th-large"></i>
+                <span>Explorer</span>
+            </a>
+            <a href="timeline.html" class="view-tab active">
+                <i class="fas fa-clock"></i>
+                <span>Timeline</span>
+            </a>
+        </nav>
+    </header>
+
+    <main class="scrollama-container">
+        <section class="intro">
+            <h1>Alberta's Ties to Israel: A Timeline</h1>
+            <p class="intro-subtitle">Three decades of provincial government partnerships, investments, and military collaboration between Alberta and the Israeli state.</p>
+            <div class="scroll-hint">
+                <i class="fas fa-chevron-down"></i>
+                <span>Scroll to explore</span>
+            </div>
+        </section>
+
+        <section class="scroll">
+            <div class="scroll__graphic">
+                <div class="graphic-container">
+                    <div class="timeline-visual" id="timeline-visual"></div>
+                    <div class="timeline-indicator">
+                        <div class="year-badge" id="current-year">1994</div>
+                        <div class="progress-container">
+                            <div class="progress-label">Timeline Progress</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="category-badge" id="category-badge">Trade</div>
+                </div>
+            </div>
+
+            <div class="scroll__text">
+                <div class="step" data-step="0">
+                    <div class="step-content">
+                        <span class="step-year">1994</span>
+                        <h2>CIIRDF Established</h2>
+                        <p>Canada and Israel create the Canada-Israel Industrial Research and Development Foundation (CIIRDF), establishing the framework for joint R&D between companies in both countries.</p>
+                        <p class="step-detail">Alberta signs a Memorandum of Understanding under the CIIRDF framework. The foundation has since financed over 110 bilateral technology partnerships, including with arms manufacturers like Aeronautics Group and Elbit Systems.</p>
+                    </div>
+                </div>
+
+                <div class="step" data-step="1">
+                    <div class="step-content">
+                        <span class="step-year">1995</span>
+                        <h2>Premier Klein's Trade Delegation</h2>
+                        <p>Alberta Premier Ralph Klein leads a 29-member delegation of Alberta companies on a trade and investment mission to Israel.</p>
+                        <p class="step-detail">This delegation marked one of the first major provincial-level trade initiatives between Alberta and Israel, establishing patterns of economic collaboration that continue today.</p>
+                        <p class="step-source">Source: <a href="https://open.alberta.ca" target="_blank">Alberta Government Archives</a></p>
+                    </div>
+                </div>
+
+                <div class="step" data-step="2">
+                    <div class="step-content">
+                        <span class="step-year">2005</span>
+                        <h2>Exercise Maple Flag</h2>
+                        <p>The Israeli Occupation Forces begin participating in Exercise Maple Flag, international war games held at the Cold Lake Air Weapons Range in northern Alberta.</p>
+                        <p class="step-detail">This military collaboration provided Israeli military pilots with training in Canadian airspace alongside allied nations. The exercises continued for over a decade before being discontinued around 2019.</p>
+                    </div>
+                </div>
+
+                <div class="step" data-step="3">
+                    <div class="step-content">
+                        <span class="step-year">2012</span>
+                        <h2>CIEST Energy Fund Created</h2>
+                        <p>Canada and Israel create the Canada-Israel Energy Science and Technology (CIEST) Fund to facilitate bilateral development and commercialization of energy technology.</p>
+                        <p class="step-detail">All seven funded projects have Alberta ties, largely promoting tar sands technology. One project between Nexen Energy and Merchav Engineering involved the University of Alberta as a partner.</p>
+                    </div>
+                </div>
+
+                <div class="step" data-step="4">
+                    <div class="step-content">
+                        <span class="step-year">2018</span>
+                        <h2>Cybersecurity Partnership</h2>
+                        <p>A Memorandum of Understanding is signed between CIIRDF and the Canadian Gas Association to facilitate Canada-Israel cybersecurity collaboration in the natural gas industry.</p>
+                        <p class="step-detail">Amarjeet Sohi, then federal Minister of Natural Resources and later Edmonton Mayor, was involved in the funding announcement. The program promoted partnerships between Israeli cybersecurity companies and Canadian gas companies.</p>
+                    </div>
+                </div>
+
+                <div class="step" data-step="5">
+                    <div class="step-content">
+                        <span class="step-year">2023</span>
+                        <h2>Israel-Alberta Centre of Excellence</h2>
+                        <p>Invest Alberta, Calgary Chamber of Commerce, and Israeli chambers of commerce sign an agreement to establish an Israel-Alberta Centre of Excellence.</p>
+                        <p class="step-detail">The centre is designed to facilitate Israeli businesses operating in Alberta and support Alberta companies seeking opportunities in Israel. While stalled after October 2023, efforts are underway to revive the initiative.</p>
+                    </div>
+                </div>
+
+                <div class="step" data-step="6">
+                    <div class="step-content">
+                        <span class="step-year">2024</span>
+                        <h2>CFB Suffield Weapons Testing</h2>
+                        <p>CFB Suffield's drone testing site in southeastern Alberta is used by Israeli military companies for weapons testing and demonstration.</p>
+                        <p class="step-detail">Israeli weapons manufacturers use Alberta as a testing ground to market weapons developed and refined through use on Palestinian civilians. The remote base provides ideal conditions for testing military technology.</p>
+                    </div>
+                </div>
+
+                <div class="step" data-step="7">
+                    <div class="step-content">
+                        <span class="step-year">2024</span>
+                        <h2>AIMCo Investments Exposed</h2>
+                        <p>Reports reveal that AIMCo, Alberta's Crown investment corporation, holds over $15 million in companies involved in the Israeli occupation.</p>
+                        <p class="step-detail">Investments include Airbnb, Amazon, Boeing, Caterpillar, Microsoft, and others. Stephen Harper, known Christian Zionist and president of Israeli-Canadian VC firm Awz Ventures, is appointed AIMCo Board Chair.</p>
+                        <p class="step-source">Source: <a href="https://www.justpeaceadvocates.ca" target="_blank">Just Peace Advocates</a></p>
+                    </div>
+                </div>
+
+                <div class="step" data-step="8">
+                    <div class="step-content">
+                        <span class="step-year">2024</span>
+                        <h2>Record Trade Growth</h2>
+                        <p>Alberta exports $16.6 million to Israel in 2024, representing a 38% increase from the previous year.</p>
+                        <p class="step-detail">Top export categories include Food & Agriculture ($9.1M), Machinery ($6.4M), and miscellaneous products. This growth occurs despite widespread global calls for economic disengagement from Israel.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conclusion">
+            <h2>Explore the Full Network</h2>
+            <p>See how these government connections relate to corporations, institutions, and organizations across Edmonton and Alberta.</p>
+            <a href="index.html?stay=1" class="cta-button">
+                <i class="fas fa-th-large"></i>
+                View Full Map
+            </a>
+        </section>
+    </main>
+
+    <script>
+        const timelineData = [
+            { year: 1994, title: "CIIRDF Established", category: "trade", color: "#7A6B52" },
+            { year: 1995, title: "Premier Klein's Trade Delegation", category: "political", color: "#8C4A4A" },
+            { year: 2005, title: "Exercise Maple Flag", category: "military", color: "#5A6670" },
+            { year: 2012, title: "CIEST Energy Fund", category: "energy", color: "#A68B3D" },
+            { year: 2018, title: "Cybersecurity Partnership", category: "tech", color: "#4A6B8C" },
+            { year: 2023, title: "Centre of Excellence", category: "trade", color: "#7A6B52" },
+            { year: 2024, title: "CFB Suffield Testing", category: "military", color: "#5A6670" },
+            { year: 2024, title: "AIMCo Investments", category: "financial", color: "#0A6B72" },
+            { year: 2024, title: "Record Trade Growth", category: "trade", color: "#7A6B52" }
+        ];
+
+        function generatePlaceholder(data) {
+            const { title, color, year, category } = data;
+
+            // Category-specific editorial icons
+            const categoryIcons = {
+                trade: `
+                    <g opacity="0.4">
+                        <!-- Upward trend line chart -->
+                        <path d="M40,140 L100,120 L160,130 L220,90 L280,100 L340,60"
+                              stroke="${color}" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <circle cx="40" cy="140" r="4" fill="${color}"/>
+                        <circle cx="100" cy="120" r="4" fill="${color}"/>
+                        <circle cx="160" cy="130" r="4" fill="${color}"/>
+                        <circle cx="220" cy="90" r="4" fill="${color}"/>
+                        <circle cx="280" cy="100" r="4" fill="${color}"/>
+                        <circle cx="340" cy="60" r="4" fill="${color}"/>
+                        <!-- Bar chart silhouette -->
+                        <rect x="60" y="150" width="20" height="30" fill="${color}" opacity="0.3"/>
+                        <rect x="100" y="140" width="20" height="40" fill="${color}" opacity="0.3"/>
+                        <rect x="140" y="130" width="20" height="50" fill="${color}" opacity="0.3"/>
+                        <rect x="180" y="120" width="20" height="60" fill="${color}" opacity="0.3"/>
+                    </g>`,
+                political: `
+                    <g opacity="0.35">
+                        <!-- Government building silhouette -->
+                        <rect x="140" y="100" width="120" height="80" fill="${color}"/>
+                        <polygon points="200,50 130,100 270,100" fill="${color}"/>
+                        <!-- Columns -->
+                        <rect x="155" y="110" width="12" height="60" fill="#fffaf6"/>
+                        <rect x="180" y="110" width="12" height="60" fill="#fffaf6"/>
+                        <rect x="208" y="110" width="12" height="60" fill="#fffaf6"/>
+                        <rect x="233" y="110" width="12" height="60" fill="#fffaf6"/>
+                        <!-- Dome -->
+                        <ellipse cx="200" cy="55" rx="25" ry="15" fill="${color}"/>
+                        <rect x="195" y="35" width="10" height="20" fill="${color}"/>
+                    </g>`,
+                military: `
+                    <g opacity="0.35">
+                        <!-- Radar/scope pattern -->
+                        <circle cx="200" cy="100" r="70" stroke="${color}" stroke-width="2" fill="none"/>
+                        <circle cx="200" cy="100" r="50" stroke="${color}" stroke-width="1.5" fill="none"/>
+                        <circle cx="200" cy="100" r="30" stroke="${color}" stroke-width="1" fill="none"/>
+                        <!-- Crosshairs -->
+                        <line x1="200" y1="20" x2="200" y2="180" stroke="${color}" stroke-width="1"/>
+                        <line x1="120" y1="100" x2="280" y2="100" stroke="${color}" stroke-width="1"/>
+                        <!-- Sweep line -->
+                        <line x1="200" y1="100" x2="260" y2="50" stroke="${color}" stroke-width="2"/>
+                        <!-- Target blips -->
+                        <circle cx="230" cy="70" r="5" fill="${color}"/>
+                        <circle cx="170" cy="120" r="4" fill="${color}" opacity="0.6"/>
+                    </g>`,
+                energy: `
+                    <g opacity="0.4">
+                        <!-- Pipeline flow lines -->
+                        <path d="M30,100 Q100,60 170,100 T310,80 T380,110"
+                              stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/>
+                        <path d="M30,130 Q100,90 170,130 T310,110 T380,140"
+                              stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.6"/>
+                        <!-- Oil derrick silhouette -->
+                        <polygon points="320,60 340,150 300,150" fill="${color}" opacity="0.5"/>
+                        <rect x="315" y="50" width="10" height="15" fill="${color}" opacity="0.5"/>
+                        <!-- Flow arrows -->
+                        <polygon points="100,95 115,100 100,105" fill="${color}"/>
+                        <polygon points="220,75 235,80 220,85" fill="${color}"/>
+                    </g>`,
+                tech: `
+                    <g opacity="0.35">
+                        <!-- Circuit board pattern -->
+                        <rect x="160" y="60" width="80" height="80" rx="4" stroke="${color}" stroke-width="2" fill="none"/>
+                        <!-- Circuit lines -->
+                        <path d="M160,80 L120,80 L120,120 L80,120" stroke="${color}" stroke-width="2" fill="none"/>
+                        <path d="M240,80 L280,80 L280,60 L320,60" stroke="${color}" stroke-width="2" fill="none"/>
+                        <path d="M200,140 L200,160 L160,160 L160,180" stroke="${color}" stroke-width="2" fill="none"/>
+                        <path d="M200,60 L200,40" stroke="${color}" stroke-width="2" fill="none"/>
+                        <!-- Connection nodes -->
+                        <circle cx="80" cy="120" r="5" fill="${color}"/>
+                        <circle cx="320" cy="60" r="5" fill="${color}"/>
+                        <circle cx="160" cy="180" r="5" fill="${color}"/>
+                        <circle cx="200" cy="40" r="5" fill="${color}"/>
+                        <!-- Center chip -->
+                        <rect x="180" y="80" width="40" height="40" fill="${color}"/>
+                    </g>`,
+                financial: `
+                    <g opacity="0.4">
+                        <!-- Ascending chart -->
+                        <path d="M50,150 L100,130 L150,140 L200,100 L250,110 L300,70 L350,50"
+                              stroke="${color}" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <!-- Area under curve -->
+                        <path d="M50,150 L100,130 L150,140 L200,100 L250,110 L300,70 L350,50 L350,170 L50,170 Z"
+                              fill="${color}" opacity="0.15"/>
+                        <!-- Dollar signs -->
+                        <text x="320" y="90" font-family="IBM Plex Sans" font-size="24" font-weight="700" fill="${color}" opacity="0.5">$</text>
+                        <text x="80" y="120" font-family="IBM Plex Sans" font-size="18" font-weight="700" fill="${color}" opacity="0.3">$</text>
+                        <!-- Grid lines -->
+                        <line x1="50" y1="170" x2="350" y2="170" stroke="${color}" stroke-width="1" opacity="0.3"/>
+                        <line x1="50" y1="130" x2="350" y2="130" stroke="${color}" stroke-width="0.5" opacity="0.2" stroke-dasharray="4"/>
+                        <line x1="50" y1="90" x2="350" y2="90" stroke="${color}" stroke-width="0.5" opacity="0.2" stroke-dasharray="4"/>
+                    </g>`
+            };
+
+            const icon = categoryIcons[category] || categoryIcons.trade;
+
+            return `
+                <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bgGrad-${year}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#fffaf6;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:${color};stop-opacity:0.08" />
+                        </linearGradient>
+                        <pattern id="dots-${year}" width="20" height="20" patternUnits="userSpaceOnUse">
+                            <circle cx="2" cy="2" r="1" fill="${color}" opacity="0.12"/>
+                        </pattern>
+                    </defs>
+
+                    <!-- Warm background with dot pattern -->
+                    <rect fill="url(#bgGrad-${year})" width="400" height="250"/>
+                    <rect fill="url(#dots-${year})" width="400" height="250"/>
+
+                    <!-- Top accent bar -->
+                    <rect x="0" y="0" width="400" height="4" fill="${color}" opacity="0.9"/>
+
+                    <!-- Year watermark -->
+                    <text x="380" y="175" text-anchor="end" fill="${color}" opacity="0.1"
+                          font-family="IBM Plex Sans" font-size="90" font-weight="700">${year}</text>
+
+                    <!-- Category-specific icon -->
+                    ${icon}
+
+                    <!-- Bottom label bar -->
+                    <rect x="0" y="190" width="400" height="60" fill="rgba(26,26,26,0.88)"/>
+                    <text x="20" y="218" fill="white" font-family="IBM Plex Sans"
+                          font-size="14" font-weight="600">${title}</text>
+                    <text x="20" y="236" fill="rgba(255,255,255,0.6)" font-family="IBM Plex Sans"
+                          font-size="11" font-weight="400">Alberta Provincial Government</text>
+
+                    <!-- Category indicator dot -->
+                    <circle cx="380" cy="220" r="6" fill="${color}"/>
+                </svg>
+            `;
+        }
+
+        const scroller = scrollama();
+
+        function handleStepEnter(response) {
+            const { element, index } = response;
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('is-active'));
+            element.classList.add('is-active');
+
+            const data = timelineData[index];
+            if (data) {
+                document.getElementById('timeline-visual').innerHTML = generatePlaceholder(data);
+                document.getElementById('current-year').textContent = data.year;
+                document.getElementById('progress-fill').style.width = ((index + 1) / timelineData.length) * 100 + '%';
+                const badge = document.getElementById('category-badge');
+                badge.textContent = data.category.charAt(0).toUpperCase() + data.category.slice(1);
+                badge.className = 'category-badge ' + data.category;
+            }
+        }
+
+        function init() {
+            if (timelineData.length > 0) {
+                document.getElementById('timeline-visual').innerHTML = generatePlaceholder(timelineData[0]);
+                const badge = document.getElementById('category-badge');
+                badge.textContent = timelineData[0].category.charAt(0).toUpperCase() + timelineData[0].category.slice(1);
+                badge.className = 'category-badge ' + timelineData[0].category;
+            }
+            scroller.setup({ step: '.step', offset: 0.5, debug: false }).onStepEnter(handleStepEnter);
+            window.addEventListener('resize', scroller.resize);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

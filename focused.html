@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key Players | Edmonton Complicity Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="shared-styles.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        /* Page-specific styles */
+        .main-content {
+            margin-top: var(--header-height);
+        }
+
+        /* Header Enhancement */
+        .header-stats {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            padding: 6px 12px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-full);
+            margin-left: auto;
+            margin-right: var(--space-md);
+        }
+
+        /* Intro Section */
+        .intro {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--space-3xl) var(--space-xl);
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            position: relative;
+        }
+
+        .intro::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+        }
+
+        .intro h1 {
+            font-size: clamp(2.25rem, 5vw, 3.75rem);
+            margin-bottom: var(--space-lg);
+            max-width: 800px;
+            letter-spacing: -0.03em;
+        }
+
+        .intro-subtitle {
+            font-size: var(--text-xl);
+            color: var(--text-secondary);
+            max-width: 620px;
+            line-height: var(--line-height-relaxed);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .intro-stats {
+            display: flex;
+            gap: var(--space-lg);
+            margin-top: var(--space-xl);
+        }
+
+        .intro-stat {
+            text-align: center;
+            padding: var(--space-lg) var(--space-xl);
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            min-width: 180px;
+            transition: all var(--transition-base);
+        }
+
+        .intro-stat:hover {
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .intro-stat-value {
+            font-family: var(--font-mono);
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: var(--font-bold);
+            color: var(--accent-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .intro-stat-label {
+            font-size: var(--text-xs);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-top: var(--space-sm);
+            line-height: var(--line-height-normal);
+        }
+
+        .scroll-hint {
+            margin-top: var(--space-3xl);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--text-muted);
+            font-size: var(--text-sm);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+
+        /* Narrative Sections */
+        .narrative-container {
+            position: relative;
+            display: flex;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .narrative-graphic {
+            position: relative;  /* GSAP ScrollTrigger handles pinning */
+            width: 55%;
+            height: calc(100vh - var(--header-height));
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -8px 0 16px -8px rgba(0, 0, 0, 0.04);
+        }
+
+        .graph-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #focusedGraph {
+            width: 100%;
+            height: 100%;
+        }
+
+        .narrative-steps {
+            width: 45%;
+            padding: 0;
+            background: var(--bg-primary);
+        }
+
+        .narrative-step {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: var(--space-3xl) var(--space-2xl);
+            opacity: 0.3;
+            transition: opacity var(--transition-slow);
+        }
+
+        .narrative-step.is-active {
+            opacity: 1;
+        }
+
+        /* Step Content Card - Explorer-style polish */
+        .step-content {
+            max-width: 420px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-card);
+            transition: box-shadow var(--transition-base);
+        }
+
+        .narrative-step.is-active .step-content {
+            box-shadow: var(--shadow-md);
+        }
+
+        .step-theme {
+            display: inline-block;
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            margin-bottom: var(--space-md);
+        }
+
+        .step-theme.public_money { background: rgba(10, 107, 114, 0.12); color: #0A6B72; border: 1px solid rgba(10, 107, 114, 0.2); }
+        .step-theme.banking { background: rgba(122, 107, 82, 0.12); color: #7A6B52; border: 1px solid rgba(122, 107, 82, 0.2); }
+        .step-theme.academic { background: rgba(61, 106, 140, 0.12); color: #3D6A8C; border: 1px solid rgba(61, 106, 140, 0.2); }
+        .step-theme.military_industrial { background: rgba(90, 102, 112, 0.12); color: #5A6670; border: 1px solid rgba(90, 102, 112, 0.2); }
+
+        .step-content h2 {
+            font-size: var(--text-2xl);
+            margin-bottom: var(--space-md);
+            line-height: var(--line-height-tight);
+        }
+
+        .step-content p {
+            font-size: var(--text-base);
+            line-height: var(--line-height-relaxed);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-md);
+        }
+
+        .step-content p:last-of-type {
+            margin-bottom: 0;
+        }
+
+        /* Step Entities - Explorer card style */
+        .step-entities {
+            margin-top: var(--space-lg);
+            padding-top: var(--space-md);
+            border-top: 1px solid var(--border-light);
+        }
+
+        .step-entities-label {
+            font-size: var(--text-xs);
+            font-weight: var(--font-bold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+        }
+
+        .step-entity {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-xs);
+            border: 1px solid transparent;
+            transition: all var(--transition-fast);
+        }
+
+        .step-entity:hover {
+            border-color: var(--border-light);
+            background: var(--bg-secondary);
+        }
+
+        .step-entity:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-entity-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+        }
+
+        .step-entity-text {
+            flex: 1;
+        }
+
+        .step-entity-name {
+            font-weight: var(--font-medium);
+            color: var(--text-primary);
+        }
+
+        .step-entity-detail {
+            color: var(--text-muted);
+            font-size: var(--text-xs);
+        }
+
+        /* Interactive Network Section */
+        .network-section {
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-light);
+        }
+
+        .network-header {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto var(--space-2xl);
+        }
+
+        .network-header h2 {
+            font-size: var(--text-3xl);
+            margin-bottom: var(--space-md);
+        }
+
+        .network-header p {
+            color: var(--text-muted);
+            font-size: var(--text-base);
+        }
+
+        .network-interactive {
+            display: flex;
+            gap: var(--space-xl);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .network-graph {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            min-height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 480px) {
+            .network-graph {
+                min-height: 350px;
+            }
+        }
+
+        #interactiveGraph {
+            width: 100%;
+            height: 100%;
+        }
+
+        .network-sidebar {
+            width: 320px;
+            flex-shrink: 0;
+        }
+
+        /* Legend Card - Explorer style */
+        .legend-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
+        }
+
+        .legend-title {
+            font-size: 0.625rem;
+            font-weight: var(--font-bold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-sm);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-xs) 0;
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Detail Panel - Full Explorer treatment */
+        .detail-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 0;
+            display: none;
+            overflow: hidden;
+        }
+
+        .detail-panel.active {
+            display: block;
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-light);
+            background: var(--bg-secondary);
+        }
+
+        .detail-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 3px;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+        }
+
+        .detail-name {
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            color: var(--text-headline);
+            line-height: var(--line-height-tight);
+        }
+
+        .detail-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            font-size: var(--text-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-top: var(--space-xs);
+        }
+
+        .detail-body {
+            padding: var(--space-lg);
+        }
+
+        .detail-blurb {
+            font-size: var(--text-sm);
+            color: var(--accent-primary);
+            font-weight: var(--font-medium);
+            margin-bottom: var(--space-md);
+            padding: var(--space-sm) var(--space-md);
+            background: var(--accent-light);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--accent-primary);
+        }
+
+        .detail-section-label {
+            font-size: var(--text-xs);
+            font-weight: var(--font-bold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+        }
+
+        .detail-description {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            line-height: var(--line-height-relaxed);
+            margin-bottom: var(--space-md);
+        }
+
+        .detail-connections {
+            border-top: 1px solid var(--border-light);
+            padding-top: var(--space-md);
+            margin-top: var(--space-md);
+        }
+
+        .detail-connections-title {
+            font-size: var(--text-xs);
+            font-weight: var(--font-bold);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+        }
+
+        .connection-item {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            padding: var(--space-xs) var(--space-sm);
+            margin-bottom: var(--space-xs);
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .connection-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .connection-type {
+            color: var(--text-muted);
+            font-size: var(--text-xs);
+            margin-left: auto;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+            padding: var(--space-3xl) var(--space-xl);
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-light);
+            position: relative;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--accent-primary);
+            border-radius: var(--radius-full);
+        }
+
+        .cta-section h2 {
+            font-size: var(--text-3xl);
+            margin-bottom: var(--space-md);
+            margin-top: var(--space-lg);
+        }
+
+        .cta-section p {
+            color: var(--text-muted);
+            max-width: 500px;
+            margin: 0 auto var(--space-xl);
+            font-size: var(--text-lg);
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Graph Styles */
+        .node-group {
+            cursor: pointer;
+        }
+
+        .node-circle {
+            stroke: white;
+            stroke-width: 2px;
+            transition: all var(--transition-fast);
+        }
+
+        .node-group:hover .node-circle {
+            stroke-width: 3px;
+            filter: brightness(1.1);
+        }
+
+        .node-label {
+            font-family: var(--font-body);
+            font-size: 11px;
+            font-weight: var(--font-medium);
+            fill: var(--text-primary);
+            pointer-events: none;
+            text-anchor: middle;
+        }
+
+        .link {
+            fill: none;
+            stroke-opacity: 0.4;
+            transition: stroke-opacity var(--transition-fast);
+        }
+
+        .link.highlighted {
+            stroke-opacity: 0.8;
+        }
+
+        .link.dimmed {
+            stroke-opacity: 0.1;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--space-sm) var(--space-md);
+            font-size: var(--text-sm);
+            box-shadow: var(--shadow-lg);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            z-index: 1000;
+            max-width: 280px;
+        }
+
+        .tooltip.visible {
+            opacity: 1;
+        }
+
+        .tooltip-name {
+            font-weight: var(--font-semibold);
+            margin-bottom: 4px;
+            color: var(--text-headline);
+        }
+
+        .tooltip-blurb {
+            font-size: var(--text-xs);
+            color: var(--text-muted);
+            line-height: var(--line-height-normal);
+        }
+
+        /* Mobile */
+        /* Mobile Navigation */
+        .mobile-nav-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: var(--space-sm);
+            min-width: 44px;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            transition: background var(--transition-fast);
+        }
+
+        .mobile-nav-toggle:hover {
+            background: var(--bg-hover);
+        }
+
+        .mobile-nav-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: var(--space-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            min-width: 200px;
+            z-index: 101;
+            padding: var(--space-sm);
+        }
+
+        .mobile-nav-dropdown.open {
+            display: block;
+        }
+
+        .mobile-nav-dropdown .view-tab {
+            width: 100%;
+            padding: var(--space-md);
+            border-bottom: none;
+            border-radius: var(--radius-md);
+            min-height: 44px;
+        }
+
+        .mobile-nav-dropdown .view-tab:hover {
+            background: var(--bg-hover);
+        }
+
+        .mobile-nav-dropdown .view-tab.active {
+            background: var(--accent-light);
+        }
+
+        .mobile-nav-dropdown .view-tab span {
+            display: inline;
+        }
+
+        @media (max-width: 900px) {
+            .header-stats {
+                display: none;
+            }
+
+            .narrative-container {
+                flex-direction: column;
+            }
+
+            .narrative-graphic {
+                display: none;  /* Hide D3 graph entirely on mobile */
+            }
+
+            .narrative-steps {
+                width: 100%;
+            }
+
+            .narrative-step {
+                min-height: 60vh;
+                padding: var(--space-xl) var(--space-md);
+            }
+
+            .step-content {
+                max-width: none;
+            }
+
+            .network-interactive {
+                flex-direction: column;
+            }
+
+            .network-sidebar {
+                width: 100%;
+            }
+
+            .intro-stats {
+                flex-direction: column;
+                gap: var(--space-md);
+            }
+
+            .intro-stat {
+                min-width: auto;
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 var(--space-md);
+            }
+
+            .header-title {
+                font-size: var(--text-lg);
+            }
+
+            /* Hide desktop nav, show mobile toggle */
+            .view-tabs {
+                display: none;
+            }
+
+            .mobile-nav-toggle {
+                display: flex;
+                margin-left: auto;
+            }
+
+            /* Touch target improvements */
+            .step-entity {
+                min-height: 44px;
+                padding: var(--space-md);
+            }
+
+            .legend-item {
+                min-height: 44px;
+                padding: var(--space-sm) var(--space-md);
+            }
+
+            .cta-button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .intro {
+                padding: var(--space-2xl) var(--space-md);
+            }
+
+            .intro h1 {
+                font-size: clamp(1.75rem, 6vw, 2.5rem);
+            }
+
+            .network-section {
+                padding: var(--space-2xl) var(--space-md);
+            }
+
+            .cta-section {
+                padding: var(--space-2xl) var(--space-md);
+            }
+
+            /* Hide detail panel on very small screens, show as overlay */
+            .detail-panel {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                max-height: 60vh;
+                border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+                z-index: 100;
+                transform: translateY(100%);
+                transition: transform var(--transition-slow);
+            }
+
+            .detail-panel.active {
+                transform: translateY(0);
+            }
+        }
+
+        /* Extra-small screens (iPhone SE, small Android) */
+        @media (max-width: 480px) {
+            /* Intro section - tighter spacing */
+            .intro {
+                padding: var(--space-xl) var(--space-sm);
+                min-height: 75vh;
+            }
+
+            .intro h1 {
+                font-size: 1.5rem;
+                margin-bottom: var(--space-md);
+            }
+
+            .intro-subtitle {
+                font-size: var(--text-base);
+                margin-bottom: var(--space-lg);
+            }
+
+            /* Fix intro stats overflow - full width, smaller padding */
+            .intro-stats {
+                gap: var(--space-sm);
+                width: 100%;
+                padding: 0 var(--space-xs);
+            }
+
+            .intro-stat {
+                max-width: 100%;
+                min-width: auto;
+                width: 100%;
+                padding: var(--space-md);
+            }
+
+            .intro-stat-value {
+                font-size: 1.5rem;
+            }
+
+            .intro-stat-label {
+                font-size: 0.6rem;
+            }
+
+            /* Narrative sections - reduce padding */
+            .narrative-step {
+                padding: var(--space-lg) var(--space-sm);
+                min-height: 50vh;
+            }
+
+            .step-content {
+                padding: var(--space-md);
+            }
+
+            .step-content h2 {
+                font-size: var(--text-xl);
+            }
+
+            .step-content p {
+                font-size: var(--text-sm);
+            }
+
+            /* Big number callouts - smaller */
+            .big-number-callout {
+                padding: var(--space-md);
+                margin: var(--space-md) 0;
+            }
+
+            .big-number {
+                font-size: 1.75rem;
+            }
+
+            .big-number-unit {
+                font-size: var(--text-base);
+            }
+
+            /* Personal callout - smaller text */
+            .personal-callout {
+                padding: var(--space-sm);
+                font-size: var(--text-xs);
+            }
+
+            .personal-callout i {
+                font-size: var(--text-base);
+            }
+
+            /* Network section - tighter */
+            .network-section {
+                padding: var(--space-xl) var(--space-sm);
+            }
+
+            .network-header {
+                margin-bottom: var(--space-lg);
+            }
+
+            .network-header h2 {
+                font-size: var(--text-2xl);
+            }
+
+            .network-header p {
+                font-size: var(--text-sm);
+            }
+
+            /* Legend card - compact */
+            .legend-card {
+                padding: var(--space-md);
+            }
+
+            .legend-title {
+                font-size: 0.5625rem;
+                margin-bottom: var(--space-sm);
+            }
+
+            .legend-item {
+                font-size: var(--text-xs);
+                padding: var(--space-xs) 0;
+            }
+
+            /* Detail panel - more height on small screens */
+            .detail-panel {
+                max-height: 70vh;
+            }
+
+            .detail-header {
+                padding: var(--space-md);
+            }
+
+            .detail-name {
+                font-size: var(--text-base);
+            }
+
+            .detail-body {
+                padding: var(--space-md);
+            }
+
+            /* CTA section */
+            .cta-section {
+                padding: var(--space-xl) var(--space-sm);
+            }
+
+            .cta-section h2 {
+                font-size: var(--text-2xl);
+            }
+
+            .cta-section p {
+                font-size: var(--text-base);
+            }
+
+            /* Scroll hint - smaller */
+            .scroll-hint {
+                margin-top: var(--space-xl);
+                font-size: var(--text-xs);
+            }
+
+            /* Step entities - compact */
+            .step-entities-label {
+                font-size: 0.5625rem;
+            }
+
+            .step-entity {
+                padding: var(--space-sm);
+                font-size: var(--text-xs);
+            }
+
+            .step-entity-name {
+                font-size: var(--text-sm);
+            }
+
+            .step-entity-detail {
+                font-size: 0.625rem;
+            }
+        }
+
+        /* ============================================
+           FT-STYLE NARRATIVE ENHANCEMENTS
+           ============================================ */
+
+        /* Big Number Callouts */
+        .big-number-callout {
+            margin: var(--space-lg) 0;
+            padding: var(--space-lg);
+            background: linear-gradient(135deg, rgba(10, 107, 114, 0.08), transparent);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+
+        .big-number {
+            font-family: var(--font-mono);
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: var(--font-bold);
+            color: var(--accent-primary);
+            letter-spacing: -0.03em;
+            line-height: 1;
+            display: inline;
+        }
+
+        .big-number-unit {
+            font-family: var(--font-headline);
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            color: var(--text-headline);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-left: var(--space-xs);
+        }
+
+        .big-number-context {
+            display: block;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+            margin-top: var(--space-xs);
+            line-height: var(--line-height-normal);
+        }
+
+        /* Personal Connection Callouts */
+        .personal-callout {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            background: rgba(140, 74, 74, 0.08);
+            border: 1px solid rgba(140, 74, 74, 0.2);
+            border-radius: var(--radius-md);
+            margin-top: var(--space-md);
+            font-size: var(--text-sm);
+            color: #8C4A4A;
+        }
+
+        .personal-callout i {
+            font-size: var(--text-lg);
+            margin-top: 2px;
+        }
+
+        .personal-callout span {
+            flex: 1;
+            line-height: var(--line-height-normal);
+        }
+
+        /* Intro subtitle strong emphasis */
+        .intro-subtitle strong {
+            color: var(--text-headline);
+            font-weight: var(--font-semibold);
+        }
+
+        /* Stat context line */
+        .stat-context {
+            display: block;
+            font-size: 0.625rem;
+            color: var(--text-muted);
+            margin-top: var(--space-xs);
+            font-style: italic;
+        }
+
+        /* Money Flow Particles */
+        .money-particle {
+            pointer-events: none;
+        }
+
+        /* Node reveal animation */
+        @keyframes nodeReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .node-revealing {
+            animation: nodeReveal 0.4s ease-out forwards;
+        }
+
+        /* Reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+            .money-particle,
+            .node-revealing {
+                animation: none;
+            }
+
+            .big-number {
+                /* Show final value immediately */
+            }
+        }
+
+        /* Safe area insets for notched devices */
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: env(safe-area-inset-left);
+                padding-right: env(safe-area-inset-right);
+            }
+
+            .header {
+                padding-left: max(var(--space-md), env(safe-area-inset-left));
+                padding-right: max(var(--space-md), env(safe-area-inset-right));
+            }
+
+            .detail-panel {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+
+            .intro,
+            .narrative-step,
+            .network-section,
+            .cta-section {
+                padding-left: max(var(--space-sm), env(safe-area-inset-left));
+                padding-right: max(var(--space-sm), env(safe-area-inset-right));
+            }
+        }
+
+        /* Touch feedback - active states */
+        .cta-button:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .view-tab:active {
+            opacity: 0.7;
+        }
+
+        .mobile-nav-toggle:active {
+            opacity: 0.7;
+        }
+
+        .step-entity:active {
+            background: var(--bg-hover);
+        }
+
+        .legend-item:active {
+            background: var(--bg-hover);
+        }
+
+        /* Node touch feedback handled via D3 */
+        .node-group:active .node-circle {
+            stroke-width: 4px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="index.html?stay=1" class="header-title"><span>Edmonton</span> Complicity Map</a>
+        <nav class="view-tabs">
+            <a href="focused.html" class="view-tab active">
+                <i class="fas fa-crosshairs"></i>
+                <span>Key Players</span>
+            </a>
+            <a href="index.html?stay=1" class="view-tab">
+                <i class="fas fa-th-large"></i>
+                <span>Full Network</span>
+            </a>
+            <a href="timeline.html" class="view-tab">
+                <i class="fas fa-clock"></i>
+                <span>Timeline</span>
+            </a>
+        </nav>
+        <!-- Mobile Navigation Toggle -->
+        <button class="mobile-nav-toggle" aria-label="Open navigation menu" aria-expanded="false">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="mobile-nav-dropdown" role="navigation" aria-label="Mobile navigation">
+            <a href="focused.html" class="view-tab active">
+                <i class="fas fa-crosshairs"></i>
+                <span>Key Players</span>
+            </a>
+            <a href="index.html?stay=1" class="view-tab">
+                <i class="fas fa-th-large"></i>
+                <span>Full Network</span>
+            </a>
+            <a href="timeline.html" class="view-tab">
+                <i class="fas fa-clock"></i>
+                <span>Timeline</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Intro Section -->
+        <section class="intro">
+            <h1>Follow the Money</h1>
+            <p class="intro-subtitle">
+                <strong>Your bank account. Your pension. Your university.</strong><br>
+                Discover how everyday Edmonton institutions are connected to Israeli military operations.
+            </p>
+            <div class="intro-stats">
+                <div class="intro-stat">
+                    <div class="intro-stat-value" data-target="132">$132B</div>
+                    <div class="intro-stat-label">
+                        Canadian bank investments
+                        <span class="stat-context">More than Alberta's entire GDP</span>
+                    </div>
+                </div>
+                <div class="intro-stat">
+                    <div class="intro-stat-value">$130M+</div>
+                    <div class="intro-stat-label">
+                        UofA annual investment
+                        <span class="stat-context">In companies violating human rights</span>
+                    </div>
+                </div>
+                <div class="intro-stat">
+                    <div class="intro-stat-value">$15M+</div>
+                    <div class="intro-stat-label">
+                        Alberta pension funds
+                        <span class="stat-context">In UN-listed companies</span>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-hint">
+                <i class="fas fa-chevron-down"></i>
+                <span>Scroll to explore the connections</span>
+            </div>
+        </section>
+
+        <!-- Narrative Scroll Section -->
+        <section class="narrative-container">
+            <div class="narrative-graphic">
+                <div class="graph-container">
+                    <svg id="focusedGraph"></svg>
+                </div>
+            </div>
+
+            <div class="narrative-steps">
+                <!-- Theme 1: Public Money -->
+                <div class="narrative-step" data-theme="public_money" data-entities='["aimco","ind_stephen_harper","inv_boeing","inv_caterpillar","amazon","inv_microsoft","scotiabank"]'>
+                    <div class="step-content">
+                        <span class="step-theme public_money">Public Money</span>
+                        <h2>Your Pension. Their Weapons.</h2>
+                        <div class="big-number-callout">
+                            <span class="big-number" data-target="15">$15</span>
+                            <span class="big-number-unit">Million+</span>
+                            <span class="big-number-context">of Alberta pension funds in UN-listed complicit companies</span>
+                        </div>
+                        <p>If you're a nurse, teacher, or provincial employee in Alberta, your retirement savings are managed by AIMCo. Right now, those funds include investments in companies that supply weapons to the Israeli military.</p>
+                        <p>From Boeing fighter jets to Caterpillar bulldozers used in home demolitions—your retirement savings may be funding the occupation.</p>
+                        <div class="personal-callout">
+                            <i class="fas fa-user-circle"></i>
+                            <span>If you have an Alberta pension, this affects you directly.</span>
+                        </div>
+                        <div class="step-entities">
+                            <div class="step-entities-label">Key Players</div>
+                            <div class="step-entity">
+                                <span class="step-entity-dot" style="background: var(--category-financial)"></span>
+                                <div class="step-entity-text">
+                                    <span class="step-entity-name">AIMCo</span>
+                                    <span class="step-entity-detail">Manages $160B in public pensions</span>
+                                </div>
+                            </div>
+                            <div class="step-entity">
+                                <span class="step-entity-dot" style="background: var(--category-political)"></span>
+                                <div class="step-entity-text">
+                                    <span class="step-entity-name">Stephen Harper</span>
+                                    <span class="step-entity-detail">Board Chair + Israeli VC advisor</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme 2: Banking -->
+                <div class="narrative-step" data-theme="banking" data-entities='["scotiabank","royal_bank","bank_of_montreal","td","elbit_systems"]'>
+                    <div class="step-content">
+                        <span class="step-theme banking">Banking</span>
+                        <h2>Is Your Bank Funding This?</h2>
+                        <div class="big-number-callout">
+                            <span class="big-number" data-target="132">$132</span>
+                            <span class="big-number-unit">Billion</span>
+                            <span class="big-number-context">invested by Canadian banks in complicit companies</span>
+                        </div>
+                        <p>Check your wallet. If you bank with Scotiabank, RBC, BMO, or TD, your deposits are helping finance weapons manufacturers. Scotiabank alone is the largest foreign shareholder in Elbit Systems—Israel's biggest private arms company.</p>
+                        <p>BMO provided a $90 million loan to Elbit in 2021. Every time you use your debit card, you're part of this system.</p>
+                        <div class="personal-callout">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Bank with Scotiabank, RBC, BMO, or TD? Your money flows through this network.</span>
+                        </div>
+                        <div class="step-entities">
+                            <div class="step-entities-label">Key Players</div>
+                            <div class="step-entity">
+                                <span class="step-entity-dot" style="background: var(--category-financial)"></span>
+                                <div class="step-entity-text">
+                                    <span class="step-entity-name">Scotiabank</span>
+                                    <span class="step-entity-detail">Largest foreign Elbit shareholder</span>
+                                </div>
+                            </div>
+                            <div class="step-entity">
+                                <span class="step-entity-dot" style="background: var(--category-financial)"></span>
+                                <div class="step-entity-text">
+                                    <span class="step-entity-name">BMO</span>
+                                    <span class="step-entity-detail">$90M loan to Elbit (2021)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme 3: Academic -->
+                <div class="narrative-step" data-theme="academic" data-entities='["uni_university_of_alberta","ji_jewish_federation_of_edmonton","amazon","inv_microsoft"]'>
+                    <div class="step-content">
+                        <span class="step-theme academic">Academia</span>
+                        <h2>Where Endowments Invest</h2>
+                        <div class="big-number-callout">
+                            <span class="big-number" data-target="130">$130</span>
+                            <span class="big-number-unit">Million+</span>
+                            <span class="big-number-context">invested annually by UofA in complicit companies</span>
+                        </div>
+                        <p>Every year, the University of Alberta invests more than $130 million of its endowment in at least 46 companies that violate Palestinian human rights. If you're a student, alumni, or faculty member—your institution is complicit.</p>
+                        <p>When students demanded divestment in May 2024, they were met with a violent police raid: batons, pepper bullets, and pepper powder used against peaceful protesters.</p>
+                        <div class="personal-callout">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>UofA student, alumni, or faculty? Your institution is invested in this.</span>
+                        </div>
+                        <div class="step-entities">
+                            <div class="step-entities-label">Key Players</div>
+                            <div class="step-entity">
+                                <span class="step-entity-dot" style="background: var(--category-universities)"></span>
+                                <div class="step-entity-text">
+                                    <span class="step-entity-name">University of Alberta</span>
+                                    <span class="step-entity-detail">46 complicit companies in endowment</span>
+                                </div>
+                            </div>
+                            <div class="step-entity">
+                                <span class="step-entity-dot" style="background: var(--category-jewish)"></span>
+                                <div class="step-entity-text">
+                                    <span class="step-entity-name">Jewish Federation</span>
+                                    <span class="step-entity-detail">Claims "advisory" influence on campus</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme 4: Military Industrial -->
+                <div class="narrative-step" data-theme="military_industrial" data-entities='["mil_cfb_suffield","fc_novatel","elbit_systems","il_rafael","inv_boeing"]'>
+                    <div class="step-content">
+                        <span class="step-theme military_industrial">Military</span>
+                        <h2>Tested Here. Used There.</h2>
+                        <div class="big-number-callout">
+                            <span class="big-number" style="font-size: clamp(1.5rem, 4vw, 2rem);">Alberta → Gaza</span>
+                            <span class="big-number-context">Weapons tested on Canadian soil, deployed on Palestinian civilians</span>
+                        </div>
+                        <p>In southeastern Alberta, CFB Suffield provides testing grounds for Israeli weapons companies. Drones tested on Canadian soil are refined through deployment against Palestinian civilians.</p>
+                        <p>Calgary-based NovAtel supplies GPS technology to Israeli defense manufacturers including Elbit and Rafael—the same companies whose weapons are used in Gaza.</p>
+                        <div class="personal-callout">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>These weapons are tested just hours from Edmonton.</span>
+                        </div>
+                        <div class="step-entities">
+                            <div class="step-entities-label">Key Players</div>
+                            <div class="step-entity">
+                                <span class="step-entity-dot" style="background: var(--category-military)"></span>
+                                <div class="step-entity-text">
+                                    <span class="step-entity-name">CFB Suffield</span>
+                                    <span class="step-entity-detail">Israeli drone testing ground</span>
+                                </div>
+                            </div>
+                            <div class="step-entity">
+                                <span class="step-entity-dot" style="background: var(--category-military)"></span>
+                                <div class="step-entity-text">
+                                    <span class="step-entity-name">NovAtel (Calgary)</span>
+                                    <span class="step-entity-detail">GPS tech for Elbit & Rafael</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Network Section -->
+        <section class="network-section" id="network">
+            <div class="network-header">
+                <h2>Explore the Network</h2>
+                <p>Click on any node to see its connections and learn more about its role in the network.</p>
+            </div>
+
+            <div class="network-interactive">
+                <div class="network-graph">
+                    <svg id="interactiveGraph"></svg>
+                    <div class="tooltip" id="tooltip"></div>
+                </div>
+
+                <div class="network-sidebar">
+                    <div class="legend-card">
+                        <div class="legend-title">Categories</div>
+                        <div id="legend-items"></div>
+                    </div>
+
+                    <div class="detail-panel" id="detailPanel">
+                        <div class="detail-header">
+                            <div class="detail-dot" id="detailDot"></div>
+                            <div>
+                                <div class="detail-name" id="detailName"></div>
+                                <span class="detail-badge" id="detailBadge"></span>
+                            </div>
+                        </div>
+                        <div class="detail-body">
+                            <div class="detail-blurb" id="detailBlurb"></div>
+                            <div class="detail-section-label">Description</div>
+                            <div class="detail-description" id="detailDescription"></div>
+                            <div class="detail-connections">
+                                <div class="detail-connections-title">Connections</div>
+                                <div id="detailConnections"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <h2>Want to See More?</h2>
+            <p>This is just the beginning. Explore the full network of 225+ entities and 150+ connections.</p>
+            <div class="cta-buttons">
+                <a href="index.html?stay=1" class="cta-button">
+                    <i class="fas fa-th-large"></i>
+                    Explore Full Network
+                </a>
+                <a href="timeline.html" class="cta-button secondary">
+                    <i class="fas fa-clock"></i>
+                    View Timeline
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="data-focused.js"></script>
+    <script>
+        // Category colors
+        const categoryColors = {
+            financial: '#0A6B72',
+            universities: '#3D6A8C',
+            jewish_institutions: '#8C7B4A',
+            tech: '#4A6B8C',
+            military: '#5A6670',
+            corporate: '#7A6B52',
+            political: '#8C4A4A'
+        };
+
+        // Build entity lookup
+        const entityById = {};
+        focusedEntities.forEach(e => entityById[e.id] = e);
+
+        // Track cumulative revealed nodes for progressive disclosure
+        let revealedNodes = new Set();
+        let animatedCounters = new Set(); // Track which counters have animated
+
+        // Mobile detection helpers
+        function isMobile() {
+            return window.innerWidth <= 768;
+        }
+
+        function isExtraSmall() {
+            return window.innerWidth <= 480;
+        }
+
+        function getGraphScale() {
+            const width = window.innerWidth;
+            if (width <= 480) return 0.6;  // Extra small phones
+            if (width <= 768) return 0.8;  // Mobile
+            return 1;  // Desktop/tablet
+        }
+
+        // Mobile-responsive graph parameters
+        function getGraphParams() {
+            const mobile = isMobile();
+            const extraSmall = isExtraSmall();
+            return {
+                nodeRadius: extraSmall ? 8 : (mobile ? 10 : 14),
+                highlightRadius: extraSmall ? 12 : (mobile ? 16 : 22),
+                linkDistance: extraSmall ? 40 : (mobile ? 50 : 70),
+                chargeStrength: extraSmall ? -80 : (mobile ? -120 : -200),
+                chargeStrengthDim: extraSmall ? -30 : (mobile ? -40 : -50),
+                collisionRadius: extraSmall ? 20 : (mobile ? 30 : 45),
+                collisionRadiusDim: extraSmall ? 12 : (mobile ? 16 : 20),
+                labelLength: extraSmall ? 10 : (mobile ? 12 : 18),
+                labelOffset: extraSmall ? 20 : (mobile ? 26 : 38),
+                labelOffsetDim: extraSmall ? 16 : (mobile ? 20 : 28)
+            };
+        }
+
+        // Counter animation function
+        function animateCounter(element, prefix = '$') {
+            const target = parseInt(element.dataset.target);
+            if (!target || animatedCounters.has(element)) return;
+
+            animatedCounters.add(element);
+            const duration = 1500;
+            const startTime = performance.now();
+            const startValue = 0;
+
+            // Check for reduced motion preference
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                element.textContent = prefix + target;
+                return;
+            }
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // easeOutCubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.floor(startValue + (target - startValue) * eased);
+                element.textContent = prefix + current;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    element.textContent = prefix + target;
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Animate counters in visible step
+        function animateStepCounters(stepElement) {
+            const counters = stepElement.querySelectorAll('.big-number[data-target]');
+            counters.forEach(counter => animateCounter(counter));
+        }
+
+        // Register GSAP ScrollTrigger plugin
+        gsap.registerPlugin(ScrollTrigger);
+        let narrativeSvg, narrativeSimulation;
+
+        function initNarrativeGraph() {
+            const container = document.querySelector('.graph-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Clear existing content for reinitialization
+            d3.select('#focusedGraph').selectAll('*').remove();
+
+            narrativeSvg = d3.select('#focusedGraph')
+                .attr('width', '100%')
+                .attr('height', '100%')
+                .attr('viewBox', `0 0 ${width} ${height}`)
+                .attr('preserveAspectRatio', 'xMidYMid meet');
+
+            // Add defs for glow effect
+            const defs = narrativeSvg.append('defs');
+            const filter = defs.append('filter')
+                .attr('id', 'glow');
+            filter.append('feGaussianBlur')
+                .attr('stdDeviation', isMobile() ? '2' : '3')
+                .attr('result', 'coloredBlur');
+            const feMerge = filter.append('feMerge');
+            feMerge.append('feMergeNode').attr('in', 'coloredBlur');
+            feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+            // Create links group
+            narrativeSvg.append('g').attr('class', 'links');
+            narrativeSvg.append('g').attr('class', 'nodes');
+
+            // Initial render with all nodes dimmed
+            updateNarrativeGraph([]);
+        }
+
+        function updateNarrativeGraph(highlightIds) {
+            const container = document.querySelector('.graph-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            // Center point - slightly above mathematical center for visual balance
+            const centerX = width / 2;
+            const centerY = height * 0.45;
+
+            const highlightSet = new Set(highlightIds);
+
+            // Filter relationships to only those between highlighted entities
+            const activeLinks = focusedRelationships.filter(r =>
+                highlightSet.has(r.source) && highlightSet.has(r.target)
+            );
+
+            // Create simulation
+            if (narrativeSimulation) {
+                narrativeSimulation.stop();
+            }
+
+            const nodes = focusedEntities.map(d => ({...d}));
+            const links = activeLinks.map(d => ({
+                source: d.source,
+                target: d.target,
+                type: d.type,
+                strength: d.strength
+            }));
+
+            // Custom positioning force for highlighted vs non-highlighted nodes
+            const focusForce = () => {
+                nodes.forEach(node => {
+                    if (highlightSet.has(node.id)) {
+                        // Strongly pull highlighted nodes toward center
+                        node.vx += (centerX - node.x) * 0.08;
+                        node.vy += (centerY - node.y) * 0.08;
+                    } else if (highlightSet.size > 0) {
+                        // Push non-highlighted nodes to a ring around edges
+                        const dx = node.x - centerX;
+                        const dy = node.y - centerY;
+                        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                        const minDist = Math.min(width, height) * 0.35;
+
+                        if (dist < minDist) {
+                            // Push outward
+                            const pushStrength = (minDist - dist) / minDist * 3;
+                            node.vx += (dx / dist) * pushStrength;
+                            node.vy += (dy / dist) * pushStrength;
+                        }
+                    }
+                });
+            };
+
+            narrativeSimulation = d3.forceSimulation(nodes)
+                .force('link', d3.forceLink(links).id(d => d.id).distance(70).strength(0.8))
+                .force('charge', d3.forceManyBody().strength(d => highlightSet.has(d.id) ? -200 : -50))
+                .force('focus', focusForce)
+                .force('collision', d3.forceCollide().radius(d => highlightSet.has(d.id) ? 45 : 20))
+                .alphaDecay(0.02);
+
+            // Update links
+            const linkElements = narrativeSvg.select('.links')
+                .selectAll('.link')
+                .data(links, d => `${d.source.id || d.source}-${d.target.id || d.target}`);
+
+            linkElements.exit().remove();
+
+            const linkEnter = linkElements.enter()
+                .append('path')
+                .attr('class', 'link')
+                .attr('stroke', '#999')
+                .attr('stroke-width', d => d.strength);
+
+            const allLinks = linkEnter.merge(linkElements);
+
+            // Update nodes
+            const nodeElements = narrativeSvg.select('.nodes')
+                .selectAll('.node-group')
+                .data(nodes, d => d.id);
+
+            nodeElements.exit().remove();
+
+            const nodeEnter = nodeElements.enter()
+                .append('g')
+                .attr('class', 'node-group');
+
+            nodeEnter.append('circle')
+                .attr('class', 'node-circle')
+                .attr('r', d => highlightSet.has(d.id) ? 20 : 12)
+                .attr('fill', d => categoryColors[d.category] || '#666');
+
+            nodeEnter.append('text')
+                .attr('class', 'node-label')
+                .attr('dy', d => highlightSet.has(d.id) ? 35 : 25)
+                .text(d => d.name.length > 20 ? d.name.substring(0, 18) + '...' : d.name);
+
+            const allNodes = nodeEnter.merge(nodeElements);
+
+            // Update node styles based on highlight
+            allNodes.select('.node-circle')
+                .transition()
+                .duration(300)
+                .attr('r', d => highlightSet.has(d.id) ? 22 : 14)
+                .attr('opacity', d => highlightSet.size === 0 ? 0.3 : (highlightSet.has(d.id) ? 1 : 0.15))
+                .attr('filter', d => highlightSet.has(d.id) ? 'url(#glow)' : null);
+
+            allNodes.select('.node-label')
+                .transition()
+                .duration(300)
+                .attr('opacity', d => highlightSet.size === 0 ? 0.3 : (highlightSet.has(d.id) ? 1 : 0))
+                .attr('dy', d => highlightSet.has(d.id) ? 38 : 28);
+
+            allLinks
+                .transition()
+                .duration(300)
+                .attr('stroke-opacity', 0.5);
+
+            // Simulation tick
+            narrativeSimulation.on('tick', () => {
+                allLinks.attr('d', d => {
+                    const dx = d.target.x - d.source.x;
+                    const dy = d.target.y - d.source.y;
+                    const dr = Math.sqrt(dx * dx + dy * dy) * 2;
+                    return `M${d.source.x},${d.source.y}Q${(d.source.x + d.target.x) / 2 + dy * 0.1},${(d.source.y + d.target.y) / 2 - dx * 0.1},${d.target.x},${d.target.y}`;
+                });
+
+                allNodes.attr('transform', d => `translate(${d.x},${d.y})`);
+            });
+        }
+
+        function handleStepEnter(response) {
+            const { element, index } = response;
+            document.querySelectorAll('.narrative-step').forEach(s => s.classList.remove('is-active'));
+            element.classList.add('is-active');
+
+            // Animate any big number counters in this step
+            animateStepCounters(element);
+
+            // Get current section's entities
+            const currentEntities = JSON.parse(element.dataset.entities || '[]');
+
+            // Add to cumulative revealed set (progressive disclosure)
+            currentEntities.forEach(id => revealedNodes.add(id));
+
+            // Update graph with cumulative + highlight current
+            updateNarrativeGraphCumulative(Array.from(revealedNodes), currentEntities);
+        }
+
+        // Enhanced graph update with cumulative reveal
+        function updateNarrativeGraphCumulative(allRevealedIds, currentHighlightIds) {
+            const container = document.querySelector('.graph-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            const centerX = width / 2;
+            const centerY = height * 0.45;
+
+            // Get mobile-responsive parameters
+            const params = getGraphParams();
+
+            const allRevealedSet = new Set(allRevealedIds);
+            const currentHighlightSet = new Set(currentHighlightIds);
+
+            // Filter relationships to those between any revealed entities
+            const activeLinks = focusedRelationships.filter(r =>
+                allRevealedSet.has(r.source) && allRevealedSet.has(r.target)
+            );
+
+            if (narrativeSimulation) {
+                narrativeSimulation.stop();
+            }
+
+            const nodes = focusedEntities.map(d => ({...d}));
+            const links = activeLinks.map(d => ({
+                source: d.source,
+                target: d.target,
+                type: d.type,
+                strength: d.strength
+            }));
+
+            // Custom positioning force
+            const focusForce = () => {
+                nodes.forEach(node => {
+                    if (currentHighlightSet.has(node.id)) {
+                        // Strongly pull current highlighted nodes toward center
+                        node.vx += (centerX - node.x) * 0.08;
+                        node.vy += (centerY - node.y) * 0.08;
+                    } else if (allRevealedSet.has(node.id)) {
+                        // Previously revealed nodes - gentle pull toward center-ish
+                        node.vx += (centerX - node.x) * 0.02;
+                        node.vy += (centerY - node.y) * 0.02;
+                    } else if (allRevealedSet.size > 0) {
+                        // Non-revealed nodes pushed to edges
+                        const dx = node.x - centerX;
+                        const dy = node.y - centerY;
+                        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                        const minDist = Math.min(width, height) * 0.35;
+                        if (dist < minDist) {
+                            const pushStrength = (minDist - dist) / minDist * 3;
+                            node.vx += (dx / dist) * pushStrength;
+                            node.vy += (dy / dist) * pushStrength;
+                        }
+                    }
+                });
+            };
+
+            narrativeSimulation = d3.forceSimulation(nodes)
+                .force('link', d3.forceLink(links).id(d => d.id).distance(params.linkDistance).strength(0.8))
+                .force('charge', d3.forceManyBody().strength(d => currentHighlightSet.has(d.id) ? params.chargeStrength : params.chargeStrengthDim))
+                .force('focus', focusForce)
+                .force('collision', d3.forceCollide().radius(d => currentHighlightSet.has(d.id) ? params.collisionRadius : params.collisionRadiusDim))
+                .alphaDecay(0.02);
+
+            // Update links
+            const linkElements = narrativeSvg.select('.links')
+                .selectAll('.link')
+                .data(links, d => `${d.source.id || d.source}-${d.target.id || d.target}`);
+
+            linkElements.exit().remove();
+
+            const linkEnter = linkElements.enter()
+                .append('path')
+                .attr('class', 'link')
+                .attr('stroke', '#999')
+                .attr('stroke-width', d => d.strength)
+                .attr('stroke-opacity', 0);
+
+            const allLinks = linkEnter.merge(linkElements);
+
+            allLinks.transition()
+                .duration(500)
+                .attr('stroke-opacity', d => {
+                    const sourceHighlight = currentHighlightSet.has(d.source.id || d.source);
+                    const targetHighlight = currentHighlightSet.has(d.target.id || d.target);
+                    return (sourceHighlight && targetHighlight) ? 0.6 : 0.2;
+                });
+
+            // Update nodes
+            const nodeElements = narrativeSvg.select('.nodes')
+                .selectAll('.node-group')
+                .data(nodes, d => d.id);
+
+            nodeElements.exit().remove();
+
+            const nodeEnter = nodeElements.enter()
+                .append('g')
+                .attr('class', 'node-group')
+                .attr('opacity', 0);
+
+            nodeEnter.append('circle')
+                .attr('class', 'node-circle')
+                .attr('r', params.nodeRadius)
+                .attr('fill', d => categoryColors[d.category] || '#666');
+
+            nodeEnter.append('text')
+                .attr('class', 'node-label')
+                .attr('dy', params.labelOffsetDim)
+                .text(d => d.name.length > params.labelLength ? d.name.substring(0, params.labelLength - 2) + '...' : d.name);
+
+            const allNodes = nodeEnter.merge(nodeElements);
+
+            // Update label text for responsive truncation
+            allNodes.select('.node-label')
+                .text(d => d.name.length > params.labelLength ? d.name.substring(0, params.labelLength - 2) + '...' : d.name);
+
+            // Determine visibility and styling
+            allNodes.each(function(d, i) {
+                const node = d3.select(this);
+                const isCurrentHighlight = currentHighlightSet.has(d.id);
+                const isRevealed = allRevealedSet.has(d.id);
+                const wasJustRevealed = isCurrentHighlight && node.attr('opacity') == 0;
+
+                // Staggered reveal for newly highlighted nodes
+                const delay = wasJustRevealed ? (currentHighlightIds.indexOf(d.id) * 100) : 0;
+
+                node.transition()
+                    .delay(delay)
+                    .duration(400)
+                    .attr('opacity', isRevealed ? 1 : 0.08);
+
+                node.select('.node-circle')
+                    .transition()
+                    .delay(delay)
+                    .duration(400)
+                    .attr('r', isCurrentHighlight ? params.highlightRadius : (isRevealed ? params.nodeRadius : params.nodeRadius * 0.7))
+                    .attr('opacity', isCurrentHighlight ? 1 : (isRevealed ? 0.5 : 0.1))
+                    .attr('filter', isCurrentHighlight ? 'url(#glow)' : null);
+
+                node.select('.node-label')
+                    .transition()
+                    .delay(delay)
+                    .duration(400)
+                    .attr('opacity', isCurrentHighlight ? 1 : 0)
+                    .attr('dy', isCurrentHighlight ? params.labelOffset : params.labelOffsetDim);
+            });
+
+            // Simulation tick
+            narrativeSimulation.on('tick', () => {
+                allLinks.attr('d', d => {
+                    const dx = d.target.x - d.source.x;
+                    const dy = d.target.y - d.source.y;
+                    return `M${d.source.x},${d.source.y}Q${(d.source.x + d.target.x) / 2 + dy * 0.1},${(d.source.y + d.target.y) / 2 - dx * 0.1},${d.target.x},${d.target.y}`;
+                });
+
+                allNodes.attr('transform', d => `translate(${d.x},${d.y})`);
+            });
+        }
+
+        // Interactive graph
+        let interactiveSvg, interactiveSimulation;
+        let selectedNode = null;
+
+        function initInteractiveGraph() {
+            const container = document.querySelector('.network-graph');
+            const width = container.clientWidth;
+            const height = isMobile() ? 400 : 500;
+
+            // Get mobile-responsive parameters
+            const params = getGraphParams();
+
+            // Clear existing content for reinitialization
+            d3.select('#interactiveGraph').selectAll('*').remove();
+
+            interactiveSvg = d3.select('#interactiveGraph')
+                .attr('width', '100%')
+                .attr('height', height)
+                .attr('viewBox', `0 0 ${width} ${height}`)
+                .attr('preserveAspectRatio', 'xMidYMid meet');
+
+            // Add defs
+            const defs = interactiveSvg.append('defs');
+            const filter = defs.append('filter').attr('id', 'glow2');
+            filter.append('feGaussianBlur').attr('stdDeviation', isMobile() ? '2' : '3').attr('result', 'coloredBlur');
+            const feMerge = filter.append('feMerge');
+            feMerge.append('feMergeNode').attr('in', 'coloredBlur');
+            feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+            const nodes = focusedEntities.map(d => ({...d}));
+            const links = focusedRelationships.map(d => ({
+                source: d.source,
+                target: d.target,
+                type: d.type,
+                strength: d.strength,
+                note: d.note
+            }));
+
+            // Mobile-responsive force parameters
+            const interactiveLinkDistance = isExtraSmall() ? 60 : (isMobile() ? 80 : 100);
+            const interactiveCharge = isExtraSmall() ? -250 : (isMobile() ? -350 : -500);
+            const interactiveCollision = isExtraSmall() ? 25 : (isMobile() ? 32 : 40);
+
+            interactiveSimulation = d3.forceSimulation(nodes)
+                .force('link', d3.forceLink(links).id(d => d.id).distance(interactiveLinkDistance))
+                .force('charge', d3.forceManyBody().strength(interactiveCharge))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collision', d3.forceCollide().radius(interactiveCollision));
+
+            // Links
+            const linkElements = interactiveSvg.append('g')
+                .attr('class', 'links')
+                .selectAll('.link')
+                .data(links)
+                .enter()
+                .append('path')
+                .attr('class', 'link')
+                .attr('stroke', '#999')
+                .attr('stroke-width', d => d.strength);
+
+            // Node radius for interactive graph
+            const nodeRadius = isExtraSmall() ? 10 : (isMobile() ? 13 : 16);
+            const labelOffset = isExtraSmall() ? 22 : (isMobile() ? 26 : 30);
+            const labelMaxLength = isExtraSmall() ? 10 : (isMobile() ? 12 : 15);
+
+            // Nodes
+            const nodeElements = interactiveSvg.append('g')
+                .attr('class', 'nodes')
+                .selectAll('.node-group')
+                .data(nodes)
+                .enter()
+                .append('g')
+                .attr('class', 'node-group')
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended))
+                .on('mouseover', showTooltip)
+                .on('mouseout', hideTooltip)
+                .on('click', selectNode);
+
+            nodeElements.append('circle')
+                .attr('class', 'node-circle')
+                .attr('r', nodeRadius)
+                .attr('fill', d => categoryColors[d.category] || '#666');
+
+            nodeElements.append('text')
+                .attr('class', 'node-label')
+                .attr('dy', labelOffset)
+                .text(d => d.name.length > labelMaxLength ? d.name.substring(0, labelMaxLength - 2) + '...' : d.name);
+
+            interactiveSimulation.on('tick', () => {
+                linkElements.attr('d', d => {
+                    const dx = d.target.x - d.source.x;
+                    const dy = d.target.y - d.source.y;
+                    return `M${d.source.x},${d.source.y}Q${(d.source.x + d.target.x) / 2 + dy * 0.1},${(d.source.y + d.target.y) / 2 - dx * 0.1},${d.target.x},${d.target.y}`;
+                });
+
+                nodeElements.attr('transform', d => `translate(${d.x},${d.y})`);
+            });
+
+            // Legend
+            renderLegend();
+        }
+
+        function dragstarted(event, d) {
+            if (!event.active) interactiveSimulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+
+        function dragended(event, d) {
+            if (!event.active) interactiveSimulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+
+        function showTooltip(event, d) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.innerHTML = `
+                <div class="tooltip-name">${d.name}</div>
+                <div class="tooltip-blurb">${d.narrativeBlurb || ''}</div>
+            `;
+
+            // Touch-friendly positioning - use bounding rect for better cross-device support
+            const container = document.querySelector('.network-graph');
+            const containerRect = container.getBoundingClientRect();
+
+            // Get position relative to container
+            let left, top;
+            if (event.touches && event.touches[0]) {
+                // Touch event
+                left = event.touches[0].clientX - containerRect.left + 15;
+                top = event.touches[0].clientY - containerRect.top - 10;
+            } else {
+                // Mouse event
+                left = event.offsetX + 15;
+                top = event.offsetY - 10;
+            }
+
+            // Ensure tooltip stays within container bounds
+            const tooltipWidth = 200; // approximate
+            if (left + tooltipWidth > containerRect.width) {
+                left = left - tooltipWidth - 30;
+            }
+
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = Math.max(10, top) + 'px';
+            tooltip.classList.add('visible');
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('visible');
+        }
+
+        function selectNode(event, d) {
+            selectedNode = d;
+            showDetailPanel(d);
+            highlightConnections(d);
+        }
+
+        function showDetailPanel(entity) {
+            const panel = document.getElementById('detailPanel');
+            panel.classList.add('active');
+
+            document.getElementById('detailDot').style.background = categoryColors[entity.category] || '#666';
+            document.getElementById('detailName').textContent = entity.name;
+            document.getElementById('detailBadge').textContent = entity.subcategory || entity.category;
+            document.getElementById('detailBlurb').textContent = entity.narrativeBlurb || '';
+            document.getElementById('detailDescription').textContent = entity.occupationLink || entity.description || '';
+
+            // Find connections
+            const connections = focusedRelationships.filter(r =>
+                r.source === entity.id || r.target === entity.id ||
+                r.source.id === entity.id || r.target.id === entity.id
+            );
+
+            const connectionsHtml = connections.map(c => {
+                const otherId = (c.source === entity.id || c.source.id === entity.id) ?
+                    (c.target.id || c.target) : (c.source.id || c.source);
+                const other = entityById[otherId];
+                const direction = (c.source === entity.id || c.source.id === entity.id) ? '→' : '←';
+                return `<div class="connection-item">${direction} ${other ? other.name : otherId} <span class="connection-type">(${c.type})</span></div>`;
+            }).join('');
+
+            document.getElementById('detailConnections').innerHTML = connectionsHtml || '<div class="connection-item">No connections</div>';
+        }
+
+        function highlightConnections(entity) {
+            const connected = new Set([entity.id]);
+            focusedRelationships.forEach(r => {
+                const sourceId = r.source.id || r.source;
+                const targetId = r.target.id || r.target;
+                if (sourceId === entity.id) connected.add(targetId);
+                if (targetId === entity.id) connected.add(sourceId);
+            });
+
+            interactiveSvg.selectAll('.node-circle')
+                .transition()
+                .duration(200)
+                .attr('opacity', d => connected.has(d.id) ? 1 : 0.2);
+
+            interactiveSvg.selectAll('.node-label')
+                .transition()
+                .duration(200)
+                .attr('opacity', d => connected.has(d.id) ? 1 : 0.2);
+
+            interactiveSvg.selectAll('.link')
+                .transition()
+                .duration(200)
+                .attr('stroke-opacity', d => {
+                    const sourceId = d.source.id || d.source;
+                    const targetId = d.target.id || d.target;
+                    return (sourceId === entity.id || targetId === entity.id) ? 0.7 : 0.05;
+                });
+        }
+
+        function renderLegend() {
+            const legendItems = document.getElementById('legend-items');
+            legendItems.innerHTML = Object.entries(focusedCategories).map(([key, cat]) => `
+                <div class="legend-item">
+                    <span class="legend-dot" style="background: ${cat.color}"></span>
+                    ${cat.name}
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initNarrativeGraph();
+            initInteractiveGraph();
+
+            // Function to initialize/reinitialize pin based on viewport width
+            // Only pin on desktop (>900px) - mobile uses natural scroll to avoid overlap
+            function initScrollTriggerPin() {
+                // Kill any existing pin trigger to avoid duplicates
+                ScrollTrigger.getAll().forEach(st => {
+                    if (st.pin) st.kill();
+                });
+
+                // Only create pin on desktop (>900px matches CSS column breakpoint)
+                if (window.innerWidth > 900) {
+                    ScrollTrigger.create({
+                        trigger: '.narrative-container',
+                        start: 'top top',
+                        end: 'bottom bottom',
+                        pin: '.narrative-graphic',
+                        pinSpacing: false
+                    });
+                }
+            }
+
+            // Initialize pin
+            initScrollTriggerPin();
+
+            // Create ScrollTrigger for each narrative step (replaces Scrollama)
+            document.querySelectorAll('.narrative-step').forEach((step, index) => {
+                ScrollTrigger.create({
+                    trigger: step,
+                    start: 'center center',  // Equivalent to Scrollama offset: 0.5
+                    onEnter: () => handleStepEnter({ element: step, index }),
+                    onEnterBack: () => handleStepEnter({ element: step, index })
+                });
+            });
+
+            // Debounced resize handler for graph reinitialization
+            let resizeTimeout;
+            let lastWidth = window.innerWidth;
+
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    // Only reinitialize if width changed significantly (orientation change or major resize)
+                    const newWidth = window.innerWidth;
+                    if (Math.abs(newWidth - lastWidth) > 50) {
+                        lastWidth = newWidth;
+                        // Reinitialize graphs with new dimensions
+                        initNarrativeGraph();
+                        initInteractiveGraph();
+                        // Reinitialize pin based on new viewport width
+                        initScrollTriggerPin();
+                        // Re-render current narrative state if any nodes were revealed
+                        if (revealedNodes.size > 0) {
+                            const activeStep = document.querySelector('.narrative-step.is-active');
+                            if (activeStep) {
+                                const currentEntities = JSON.parse(activeStep.dataset.entities || '[]');
+                                updateNarrativeGraphCumulative(Array.from(revealedNodes), currentEntities);
+                            }
+                        }
+                    }
+                    ScrollTrigger.refresh();  // Recalculate trigger positions
+                }, 250);
+            });
+
+            // Mobile navigation toggle
+            const mobileToggle = document.querySelector('.mobile-nav-toggle');
+            const mobileDropdown = document.querySelector('.mobile-nav-dropdown');
+
+            if (mobileToggle && mobileDropdown) {
+                mobileToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = mobileDropdown.classList.toggle('open');
+                    mobileToggle.setAttribute('aria-expanded', isOpen);
+                    // Toggle icon between bars and times
+                    const icon = mobileToggle.querySelector('i');
+                    if (icon) {
+                        icon.className = isOpen ? 'fas fa-times' : 'fas fa-bars';
+                    }
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!mobileDropdown.contains(e.target) && !mobileToggle.contains(e.target)) {
+                        mobileDropdown.classList.remove('open');
+                        mobileToggle.setAttribute('aria-expanded', 'false');
+                        const icon = mobileToggle.querySelector('i');
+                        if (icon) {
+                            icon.className = 'fas fa-bars';
+                        }
+                    }
+                });
+
+                // Close dropdown when a link is clicked
+                mobileDropdown.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileDropdown.classList.remove('open');
+                        mobileToggle.setAttribute('aria-expanded', 'false');
+                        const icon = mobileToggle.querySelector('i');
+                        if (icon) {
+                            icon.className = 'fas fa-bars';
+                        }
+                    });
+                });
+            }
+
+            // Handle orientation change specifically
+            window.addEventListener('orientationchange', () => {
+                setTimeout(() => {
+                    lastWidth = window.innerWidth;
+                    initNarrativeGraph();
+                    initInteractiveGraph();
+                    if (revealedNodes.size > 0) {
+                        const activeStep = document.querySelector('.narrative-step.is-active');
+                        if (activeStep) {
+                            const currentEntities = JSON.parse(activeStep.dataset.entities || '[]');
+                            updateNarrativeGraphCumulative(Array.from(revealedNodes), currentEntities);
+                        }
+                    }
+                    ScrollTrigger.refresh();  // Recalculate trigger positions
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
